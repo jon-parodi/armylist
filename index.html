@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdMech 11th — Phase Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --oxide:#151110;        /* page ground */
+  --slab:#1F1917;         /* card ground */
+  --slab-2:#28201D;       /* nested ground */
+  --line:#3A2E28;         /* hairlines */
+  --bone:#E9DFCE;         /* primary text */
+  --bone-dim:#B4A895;     /* secondary text */
+  --rust:#C0402E;         /* stratagems / CP cost */
+  --brass:#D9A441;        /* decisions / choices */
+  --noos:#4FD6AE;         /* free value / don't forget */
+  --steel:#8C97A0;        /* passive */
+  --danger:#E86A4F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--oxide);
+  color:var(--bone);
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:15px;line-height:1.5;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(192,64,46,.10), transparent),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.006) 3px 4px);
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px;display:grid;grid-template-columns:190px 1fr;gap:28px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr;padding:0 12px 80px}}
+
+/* ============ HEADER ============ */
+header{grid-column:1/-1;padding:34px 0 18px;border-bottom:2px solid var(--line);margin-bottom:22px;position:relative}
+.cog{position:absolute;right:0;top:26px;width:74px;height:74px;opacity:.5}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:var(--brass);text-transform:uppercase;margin-bottom:6px}
+h1{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:clamp(34px,5vw,58px);line-height:.95;text-transform:uppercase;letter-spacing:.01em}
+h1 span{color:var(--rust)}
+.subline{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:4px 10px;border:1px solid var(--line);border-radius:3px;color:var(--bone-dim);background:var(--slab)}
+.tag b{color:var(--bone);font-weight:600}
+.tag.brass{border-color:#5c4a22;color:var(--brass)}
+
+/* ============ PHASE SPINE (signature) ============ */
+nav{position:sticky;top:14px;align-self:start}
+@media(max-width:860px){
+  nav{position:sticky;top:0;z-index:50;background:rgba(21,17,16,.96);backdrop-filter:blur(4px);
+      margin:0 -12px 18px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  nav ul{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none}
+  nav ul::-webkit-scrollbar{display:none}
+  nav li{flex:0 0 auto}
+  .spine-line{display:none}
+  .legend{display:none}
+}
+nav ul{list-style:none;position:relative}
+.spine-line{position:absolute;left:15px;top:14px;bottom:14px;width:2px;
+  background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 11px)}
+nav a{
+  display:flex;align-items:center;gap:10px;position:relative;
+  padding:7px 8px 7px 2px;text-decoration:none;color:var(--bone-dim);
+  font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;text-transform:uppercase;
+  border-radius:4px;
+}
+nav a .node{
+  flex:0 0 28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--slab);
+  display:grid;place-items:center;font-weight:600;font-size:11px;color:var(--bone-dim);z-index:1;
+  transition:border-color .15s,color .15s;
+}
+nav a:hover{color:var(--bone)}
+nav a:hover .node{border-color:var(--brass);color:var(--brass)}
+nav a.active{color:var(--noos)}
+nav a.active .node{border-color:var(--noos);color:var(--noos);box-shadow:0 0 10px rgba(79,214,174,.35)}
+@media(max-width:860px){
+  nav a{border:1px solid var(--line);padding:6px 10px;background:var(--slab)}
+  nav a .node{display:none}
+  nav a.active{border-color:var(--noos)}
+}
+.legend{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--bone-dim)}
+.legend div{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dot{width:10px;height:10px;border-radius:2px}
+
+/* ============ SECTIONS ============ */
+main{min-width:0}
+section{margin-bottom:30px;scroll-margin-top:70px}
+.phase-head{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.phase-num{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:15px;color:var(--oxide);
+  background:var(--brass);padding:3px 9px;border-radius:3px;letter-spacing:.06em;text-transform:uppercase}
+.phase-num.rust{background:var(--rust);color:var(--bone)}
+.phase-num.noos{background:var(--noos);color:var(--oxide)}
+.phase-head h2{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:clamp(24px,3vw,32px);
+  text-transform:uppercase;letter-spacing:.02em}
+.phase-head .hint{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--bone-dim)}
+
+.card{background:var(--slab);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.row{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:start}
+.row:last-child{border-bottom:none}
+@media(max-width:640px){.row{grid-template-columns:1fr;gap:4px;padding:12px 14px}}
+.who{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--bone-dim);padding-top:2px}
+.what{font-size:14.5px;color:var(--bone)}
+.what b{color:#fff;font-weight:600}
+.kw{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;padding:1px 7px;border-radius:3px;white-space:nowrap;display:inline-block;margin:1px 0}
+.kw.brass{background:rgba(217,164,65,.14);color:var(--brass);border:1px solid rgba(217,164,65,.35)}
+.kw.rust{background:rgba(192,64,46,.16);color:#F08A75;border:1px solid rgba(192,64,46,.45)}
+.kw.noos{background:rgba(79,214,174,.12);color:var(--noos);border:1px solid rgba(79,214,174,.35)}
+.kw.steel{background:rgba(140,151,160,.12);color:var(--steel);border:1px solid rgba(140,151,160,.3)}
+.marker{width:4px;align-self:stretch;border-radius:2px;margin-right:-6px}
+.row.decide{box-shadow:inset 3px 0 0 var(--brass)}
+.row.free{box-shadow:inset 3px 0 0 var(--noos)}
+.row.cp{box-shadow:inset 3px 0 0 var(--rust)}
+.row.passive{box-shadow:inset 3px 0 0 var(--steel)}
+.verify{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--danger);border:1px dashed rgba(232,106,79,.5);padding:0 5px;border-radius:3px;vertical-align:1px}
+
+/* ============ HERO: BATTLELINE BUBBLE ============ */
+.hero{grid-column:2;margin-bottom:34px;background:linear-gradient(160deg,#241A16,#1A1412);border:1px solid #4a3320;border-radius:10px;padding:22px 22px 18px;position:relative;overflow:hidden}
+@media(max-width:860px){.hero{grid-column:1}}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;
+  border:2px dashed rgba(79,214,174,.25)}
+.hero h2{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:clamp(24px,3.4vw,36px);text-transform:uppercase;line-height:1}
+.hero h2 em{font-style:normal;color:var(--noos)}
+.hero p{color:var(--bone-dim);margin:8px 0 16px;max-width:56ch}
+.syn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
+.syn{background:var(--slab);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.syn .s-who{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--brass);margin-bottom:4px}
+.syn .s-base{font-size:13px;color:var(--bone-dim)}
+.syn .s-buff{font-size:13.5px;color:var(--noos);font-weight:600;margin-top:3px}
+.syn .s-buff::before{content:"▸ ";color:var(--noos)}
+
+/* ============ SPECIAL BLOCKS ============ */
+.bomb{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+@media(max-width:640px){.bomb{grid-template-columns:1fr}}
+.bomb-opt{background:var(--slab-2);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.bomb-opt h3{font-family:'Big Shoulders Display',sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+.bomb-opt .die{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--noos);font-weight:600}
+.bomb-opt p{font-size:13px;color:var(--bone-dim);margin-top:3px}
+
+.checklist{counter-reset:step}
+.checklist .row{position:relative;padding-left:52px}
+.checklist .row::before{
+  counter-increment:step;content:counter(step);
+  position:absolute;left:14px;top:13px;width:24px;height:24px;border-radius:50%;
+  background:var(--slab-2);border:1px solid var(--brass);color:var(--brass);
+  font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;display:grid;place-items:center}
+@media(max-width:640px){.checklist .row{padding-left:52px;grid-template-columns:1fr}}
+
+.tracker{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;padding:14px 16px}
+.chk{display:flex;gap:12px;align-items:center;background:var(--slab-2);border:1px solid var(--line);border-radius:6px;padding:12px 14px;cursor:pointer;user-select:none}
+.chk input{appearance:none;width:22px;height:22px;flex:0 0 22px;border:2px solid var(--brass);border-radius:4px;cursor:pointer;position:relative;background:transparent}
+.chk input:checked{background:var(--brass)}
+.chk input:checked::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:var(--oxide);font-weight:700;font-size:14px}
+.chk input:focus-visible{outline:2px solid var(--noos);outline-offset:2px}
+.chk .c-name{font-size:13.5px;font-weight:600}
+.chk .c-sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--bone-dim)}
+.chk input:checked ~ div .c-name{text-decoration:line-through;color:var(--bone-dim)}
+
+.forget{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.f-item{background:var(--slab);border:1px solid rgba(79,214,174,.3);border-radius:8px;padding:14px 16px;position:relative}
+.f-item .f-n{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:30px;color:rgba(79,214,174,.55);line-height:1}
+.f-item p{font-size:13.5px;margin-top:6px}
+.f-item b{color:var(--noos)}
+
+.footnote{margin-top:34px;border-top:1px solid var(--line);padding-top:16px;font-size:12.5px;color:var(--bone-dim);max-width:74ch}
+.footnote b{color:var(--danger)}
+
+::selection{background:var(--rust);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <svg class="cog" viewBox="0 0 100 100" aria-hidden="true">
+    <g fill="none" stroke="#C0402E" stroke-width="4">
+      <circle cx="50" cy="50" r="20"/>
+      <g id="teeth"></g>
+    </g>
+    <path d="M50 38 l8 18 h-16 z" fill="#C0402E"/>
+  </svg>
+  <div class="eyebrow">Binharic Battle Console // 2,000 pts // 11th Edition</div>
+  <h1>Adeptus <span>Mechanicus</span><br>Phase Console</h1>
+  <div class="subline">
+    <span class="tag brass">Lords of the Forge · 1 DP</span>
+    <span class="tag brass">Rad-Zone Corps · 2 DP</span>
+    <span class="tag">Disposition: <b>Priority Assets</b> or <b>Take &amp; Hold</b> — pick ONE pre-game</span>
+    <span class="tag">Warlord: <b>Belisarius Cawl</b></span>
+  </div>
+</header>
+
+<nav aria-label="Phase navigation">
+  <ul>
+    <div class="spine-line"></div>
+    <li><a href="#setup"><span class="node">◈</span>Setup</a></li>
+    <li><a href="#bomb"><span class="node">R1</span>Bombard</a></li>
+    <li><a href="#command"><span class="node">1</span>Command</a></li>
+    <li><a href="#move"><span class="node">2</span>Move</a></li>
+    <li><a href="#shoot"><span class="node">3</span>Shoot</a></li>
+    <li><a href="#charge"><span class="node">4</span>Charge</a></li>
+    <li><a href="#fight"><span class="node">5</span>Fight</a></li>
+    <li><a href="#theirs"><span class="node">⟲</span>Their turn</a></li>
+    <li><a href="#always"><span class="node">∞</span>Always on</a></li>
+    <li><a href="#tracker"><span class="node">☐</span>1/Battle</a></li>
+    <li><a href="#forget"><span class="node">!</span>Forgettables</a></li>
+  </ul>
+  <div class="legend">
+    <div><span class="dot" style="background:var(--brass)"></span> Decision to make</div>
+    <div><span class="dot" style="background:var(--noos)"></span> Free value — don't skip</div>
+    <div><span class="dot" style="background:var(--rust)"></span> Costs CP</div>
+    <div><span class="dot" style="background:var(--steel)"></span> Passive / always on</div>
+  </div>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<div class="hero">
+  <h2>The 6" Battleline <em>Bubble</em></h2>
+  <p>Half this army improves within 6" of a BATTLELINE unit — your 2× Rangers, 1× Vanguard (3 Battleline units total), or Cawl running Mantra of Discipline. Position first, then pick your Imperative.</p>
+  <div class="syn-grid">
+    <div class="syn"><div class="s-who">Conqueror Imperative</div><div class="s-base">Guns [Assault] · +1 WS army-wide</div><div class="s-buff">In bubble: +1 AP on ALL weapons</div></div>
+    <div class="syn"><div class="s-who">Protector Imperative</div><div class="s-base">Guns [Heavy] · +1 BS army-wide</div><div class="s-buff">In bubble: enemies −1 to hit in melee</div></div>
+    <div class="syn"><div class="s-who">Ruststalkers</div><div class="s-base">+1 Advance &amp; Charge</div><div class="s-buff">In bubble: +2 instead</div></div>
+    <div class="syn"><div class="s-who">Infiltrators</div><div class="s-base">Aura: −1 enemy Ld / Battle-shock</div><div class="s-buff">In bubble: −2 instead</div></div>
+    <div class="syn"><div class="s-who">Pteraxii Skystalkers</div><div class="s-base">Move 6" after shooting</div><div class="s-buff">End in bubble: 12" (no charge)</div></div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<section id="setup">
+  <div class="phase-head"><span class="phase-num">◈</span><h2>Deployment &amp; Setup</h2></div>
+  <div class="card">
+    <div class="row decide"><div class="who">Army</div><div class="what"><b>Pick Force Disposition:</b> Priority Assets (LotF) or Take &amp; Hold (Rad-Zone). One choice for the whole army, made pre-game / at list submission.</div></div>
+    <div class="row free"><div class="who">2× Rangers</div><div class="what"><span class="kw noos">SCOUTS 6"</span> pre-game move for both Ranger units.</div></div>
+    <div class="row free"><div class="who">Sicarian Infiltrators</div><div class="what"><span class="kw noos">INFILTRATORS</span> <span class="kw steel">STEALTH</span> — deploy anywhere &gt;9" from the enemy.</div></div>
+    <div class="row decide"><div class="who">Pteraxii Skystalkers</div><div class="what"><span class="kw brass">DEEP STRIKE</span> option. 11th change: <b>no shoot-then-move on the arrival turn.</b></div></div>
+    <div class="row passive"><div class="who">Marshal + 2× Technoarch.</div><div class="what">SUPPORT characters in 11th — legally stack with/replace Leaders in squads.</div></div>
+    <div class="row passive"><div class="who">Cawl + Thulia</div><div class="what">Both carry Supreme Commander clauses; list validated with Cawl as Warlord — keep the FAQ handy. <span class="verify">VERIFY</span></div></div>
+  </div>
+</section>
+
+<!-- BOMBARDMENT -->
+<section id="bomb">
+  <div class="phase-head"><span class="phase-num rust">R1</span><h2>Rad-Bombardment</h2><span class="hint">start of first battle round — never skip</span></div>
+  <div class="card">
+    <div style="padding:14px 16px 0;color:var(--bone-dim);font-size:13.5px">Opponent chooses for <b style="color:var(--bone)">each unit in their deployment zone</b>:</div>
+    <div class="bomb">
+      <div class="bomb-opt"><h3 style="color:var(--brass)">Stand Firm</h3><div class="die">3+ → D3 mortal wounds</div><p>No other penalty.</p></div>
+      <div class="bomb-opt"><h3 style="color:var(--noos)">Take Cover</h3><div class="die">Battle-shocked (end of round)</div><p>…and on a 5+ <b>still</b> takes D3 mortal wounds.</p></div>
+    </div>
+    <div style="padding:0 16px 14px;font-size:12px;color:var(--bone-dim)">10th codex wording; 11th review reports it carried with dataslate fixes. <span class="verify">VERIFY card</span></div>
+  </div>
+</section>
+
+<!-- COMMAND -->
+<section id="command">
+  <div class="phase-head"><span class="phase-num">1</span><h2>Your Command Phase</h2><span class="hint">busiest phase — run in order</span></div>
+  <div class="card checklist">
+    <div class="row decide"><div class="who">Army rule</div><div class="what"><b>Doctrina Imperative</b> — <span class="kw brass">CONQUEROR</span> when moving/fighting, <span class="kw brass">PROTECTOR</span> when set (Heavy still works after a ≤3" move). Bubble bonuses per hero panel above.</div></div>
+    <div class="row decide"><div class="who">Cawl</div><div class="what"><b>Canticle:</b> <span class="kw brass">MACHINE VENGEANCE</span> army-wide hit re-rolls vs one unit (default — multiplies your Sustained Hits) · <span class="kw brass">MANTRA</span> Cawl = BATTLELINE + 6" +1 OC/+1 shock aura · <span class="kw brass">SHROUDPSALM</span> 6" Stealth aura.</div></div>
+    <div class="row free"><div class="who">Cawl</div><div class="what"><b>Self-Repair:</b> regains up to D3 wounds.</div></div>
+    <div class="row decide"><div class="who">Thulia</div><div class="what"><b>Rod of the War Forge</b> → self or SKITARII within 6": <span class="kw brass">FANATICAL DEVOTION</span> shoot+charge after Advance · <span class="kw brass">ADAPTIVE TACTICS</span> shoot+charge after Fall Back · <span class="kw brass">FIRES OF MARS</span> both Imperatives on that unit.</div></div>
+    <div class="row free"><div class="who">Detachment (R2–5)</div><div class="what"><b>Fallout:</b> D6 per enemy unit in their DZ — 3+: 1 MW + Battle-shock test. <b>Radial Suffusion</b> (Technoarcheologist alive): also roll for units <b>within 6" of their DZ</b>.</div></div>
+    <div class="row free"><div class="who">Enginseer</div><div class="what"><b>Omnissiah's Blessing:</b> heal D3 on one model within 3"; a VEHICLE also gets <span class="kw noos">FNP 5+</span> until your next Command phase.</div></div>
+    <div class="row cp"><div class="who">Stratagem</div><div class="what"><span class="kw rust">1 CP</span> <b>Extinction Order:</b> Tech-Priest + objective within 24" → D6 per enemy unit in range: 4+ = 1 MW + Battle-shock test.</div></div>
+    <div class="row free"><div class="who">2× Rangers</div><div class="what"><b>END of phase — sticky objectives:</b> each Ranger unit keeps any objective it holds after leaving. Check both, every turn (Vanguard don't get this).</div></div>
+  </div>
+</section>
+
+<!-- MOVEMENT -->
+<section id="move">
+  <div class="phase-head"><span class="phase-num">2</span><h2>Your Movement Phase</h2></div>
+  <div class="card">
+    <div class="row cp"><div class="who">Any Tech-Priest unit</div><div class="what"><span class="kw rust">1 CP</span> <b>Overloaded Safeguards</b> (LotF): Fall Back → still shoot AND charge.</div></div>
+    <div class="row cp"><div class="who">Skitarii</div><div class="what"><span class="kw rust">1 CP</span> <b>Aggressor Imperative</b>: auto-Advance 6". Battleline target → tag a 2nd Skitarii unit within 6" free.</div></div>
+    <div class="row passive"><div class="who">Ironstriders</div><div class="what">Can <b>Fall Back or Advance and still shoot</b>.</div></div>
+    <div class="row passive"><div class="who">Onager</div><div class="what">Ignores terrain <b>4" or less</b> while moving.</div></div>
+    <div class="row passive"><div class="who">Battleclades ×2</div><div class="what">Perform <b>Actions after Advancing or shooting</b> (Underseer = built-in non-character Tech-Priest — can't be sniped off). Premier action monkeys.</div></div>
+    <div class="row free"><div class="who">Thulia's pick</div><div class="what">Cash in Fanatical Devotion / Adaptive Tactics chosen in Command.</div></div>
+    <div class="row passive"><div class="who">Skystalkers (arriving)</div><div class="what">Deep Strike &gt;9"; no shoot-then-move this turn.</div></div>
+  </div>
+</section>
+
+<!-- SHOOTING -->
+<section id="shoot">
+  <div class="phase-head"><span class="phase-num noos">3</span><h2>Your Shooting Phase</h2><span class="hint">most triggers live here</span></div>
+  <div class="card">
+    <div class="row free"><div class="who">Thulia · start of phase</div><div class="what"><b>Free mortals:</b> one enemy VEHICLE within 12" suffers <b>D3+1 MW</b> (10th text says on a 2+ — check card <span class="verify">VERIFY</span>).</div></div>
+    <div class="row free"><div class="who">EVERY Tech-Priest unit</div><div class="what"><b>Baffling Data Screed</b> (LotF) when selected to shoot, if not shocked: D6, on 2+ pick — <b>Battle-shock roll at −1</b> for a VEHICLE within 12" (1/vehicle/turn), or <b>stay Hidden after shooting</b>. That's ~7 units: 2× Manipulus, 2× Technoarch., Enginseer, Cawl, Thulia.</div></div>
+    <div class="row passive"><div class="who">Manipulus units ×2</div><div class="what"><b>Galvanic Field:</b> unit's weapons have <span class="kw steel">LETHAL HITS</span>. Fusiliers unit adds <span class="kw steel">SUSTAINED HITS 1</span> (Peerless Eradicator) — feed it Cawl's re-roll target.</div></div>
+    <div class="row passive"><div class="who">Fusiliers</div><div class="what">Neutron fusils: <span class="kw steel">IGNORES COVER</span> vs MONSTERS/VEHICLES.</div></div>
+    <div class="row passive"><div class="who">Marshal + Rangers</div><div class="what"><b>Control Edict:</b> full hit re-rolls. Marshal's pistol: <span class="kw steel">ANTI-INFANTRY 2+</span> <span class="kw steel">ANTI-MONSTER 4+</span> + Dev Wounds (Autoclavic Denunciation).</div></div>
+    <div class="row passive"><div class="who">Vanguard</div><div class="what">Guns have <span class="kw steel">IGNORES COVER</span> built in (11th) — effectively +1 BS vs cover. Carbines are Anti-Infantry 4+.</div></div>
+    <div class="row passive"><div class="who">Ranger arc rifles</div><div class="what"><span class="kw steel">ANTI-VEHICLE 4+</span> <span class="kw steel">DEV WOUNDS</span> <span class="kw steel">RAPID FIRE 1</span> — inside 15" these beat plasma into big targets, no Hazardous.</div></div>
+    <div class="row free"><div class="who">Dunerider</div><div class="what"><b>Shoot the boat FIRST.</b> Fire Support: units that disembarked this turn re-roll wounds vs one unit it hit. 18 shots w/ Sustained 1 at rapid-fire range · Firing Deck 2.</div></div>
+    <div class="row passive"><div class="who">Onager</div><div class="what">Eradication beamer: 36" 3D3 shots S10 AP-2 D2 <span class="kw steel">BLAST</span> <span class="kw steel">SUSTAINED D3</span> — or 18" for AP-3 D3.</div></div>
+    <div class="row passive"><div class="who">Skystalkers</div><div class="what">After shooting move 6" — or <b>12" ending in a Battleline bubble</b> (no charge). Only GRENADES unit.</div></div>
+    <div class="row cp"><div class="who">Stratagems</div><div class="what"><span class="kw rust">1 CP</span> <b>Pre-Calibrated Purge Solution:</b> full hit re-rolls vs a unit in their DZ (Battleline target → free 2nd unit) · <span class="kw rust">1 CP</span> <b>Lethal Dosage:</b> Lethal Hits <span class="verify">VERIFY</span> · <span class="kw rust">1 CP</span> <b>Holy Avarice:</b> Tech-Priest unit doing an Action still shoots.</div></div>
+    <div class="row decide"><div class="who">Hazardous</div><div class="what">Plasma calivers on supercharge — one per Ranger/Vanguard squad. Roll after shooting.</div></div>
+  </div>
+</section>
+
+<!-- CHARGE -->
+<section id="charge">
+  <div class="phase-head"><span class="phase-num">4</span><h2>Charge Phase</h2></div>
+  <div class="card">
+    <div class="row free"><div class="who">Ruststalkers</div><div class="what"><b>+1 to Charge (+2 in Battleline bubble)</b> — stacked with the Advance bonus they're slingshots.</div></div>
+    <div class="row free"><div class="who">Buffed units</div><div class="what">Thulia's pick and Overloaded Safeguards units may charge after Advance / Fall Back.</div></div>
+    <div class="row passive"><div class="who">Skystalkers</div><div class="what">Can't charge if they took the post-shooting move (12" version).</div></div>
+    <div class="row passive"><div class="who">Enemy Overwatch</div><div class="what">Expect Fire Overwatch into your Ruststalkers/Thulia — stage charges from out of LoS where possible.</div></div>
+  </div>
+</section>
+
+<!-- FIGHT -->
+<section id="fight">
+  <div class="phase-head"><span class="phase-num">5</span><h2>Fight Phase</h2><span class="hint">both players' turns</span></div>
+  <div class="card">
+    <div class="row free"><div class="who">Infiltrators · START</div><div class="what"><b>Every enemy unit in Engagement Range takes a Battle-shock test</b> — at −1 from their aura (−2 in Battleline bubble). Wrecks OC math on objectives.</div></div>
+    <div class="row passive"><div class="who">Conqueror active</div><div class="what">+1 WS army-wide; <b>+1 AP in the Battleline bubble applies to melee too.</b></div></div>
+    <div class="row passive"><div class="who">Ruststalkers</div><div class="what">All attacks have <span class="kw steel">PRECISION</span> — snipe attached characters. Razors: Anti-Infantry 3+ D2.</div></div>
+    <div class="row passive"><div class="who">Cawl</div><div class="what">Swing all three: axe (S8 -2 D2) + arc scourge <span class="kw steel">ANTI-VEHICLE 4+</span> <span class="kw steel">DEV WOUNDS</span> + 2D6 mechadendrites.</div></div>
+    <div class="row passive"><div class="who">Manipulus units</div><div class="what">Galvanic Field Lethal Hits works in melee too.</div></div>
+    <div class="row cp"><div class="who">Defense</div><div class="what"><span class="kw rust">2 CP</span> <b>Baleful Halo:</b> −1 to Wound vs one non-VEHICLE unit (Battleline → free 2nd) · <span class="kw rust">1 CP</span> <b>Scriptural Prognosis:</b> enemy attacking a Tech-Priest unit on an objective gets −1 AP (also works in Shooting).</div></div>
+  </div>
+</section>
+
+<!-- THEIR TURN -->
+<section id="theirs">
+  <div class="phase-head"><span class="phase-num rust">⟲</span><h2>Opponent's Turn</h2><span class="hint">reactive — easiest to forget</span></div>
+  <div class="card">
+    <div class="row passive"><div class="who">2× Technoarch.</div><div class="what"><b>No enemy Reinforcements within 12"</b> of either — overlap the jail bubbles over your midboard.</div></div>
+    <div class="row decide"><div class="who">Each Manipulus · 1/battle</div><div class="what"><b>Defend the Divine Work</b> at the start of any phase: his whole unit gets a <b>4++ until end of phase</b>. Two uses total — save for the big volley.</div></div>
+    <div class="row decide"><div class="who">Marshal · 1/battle</div><div class="what"><b>Servo-skull Uplink:</b> un-Battle-shock one SKITARII unit within 6", start of any phase.</div></div>
+    <div class="row passive"><div class="who">Onager aura</div><div class="what"><b>BATTLELINE models within 6" get a 4++.</b> Park it behind Rangers/Vanguard; mind wound allocation on part-in-bubble units.</div></div>
+    <div class="row passive"><div class="who">Protector turns</div><div class="what">Enemies meleeing Battleline / bubble units are <b>−1 to hit</b>.</div></div>
+    <div class="row cp"><div class="who">Destroyers</div><div class="what">Fire Overwatch at <b>5+ to hit</b> — a real deterrent for 1 CP.</div></div>
+    <div class="row passive"><div class="who">Enginseer</div><div class="what">If a friendly AdMech VEHICLE dies within 12": his axe → <b>6 Attacks</b> rest of game.</div></div>
+    <div class="row cp"><div class="who">Defense strats</div><div class="what">Scriptural Prognosis / Baleful Halo windows apply in their Shooting &amp; Fight phases too.</div></div>
+  </div>
+</section>
+
+<!-- ALWAYS ON -->
+<section id="always">
+  <div class="phase-head"><span class="phase-num">∞</span><h2>Always On</h2></div>
+  <div class="card">
+    <div class="row passive"><div class="who">All 7 Tech-Priests</div><div class="what"><b>War-Form Mantles</b> (LotF): <span class="kw noos">4++ INVULN</span> <span class="kw noos">FNP 5+</span> on Cawl, Thulia, 2× Manipulus, 2× Technoarch., Enginseer.</div></div>
+    <div class="row passive"><div class="who">Cawl / Thulia</div><div class="what"><span class="kw steel">LONE OPERATIVE</span> within 3" of another friendly AdMech unit. Enginseer: same within 3" of a friendly VEHICLE (when solo).</div></div>
+    <div class="row passive"><div class="who">Thulia vs Cawl</div><div class="what">Thulia moves through terrain freely; <b>Cawl lost ruin-breaching in 11th</b> (RAW).</div></div>
+    <div class="row passive"><div class="who">Vanguard</div><div class="what"><b>Rad-Saturation:</b> enemy non-VEHICLE within 3" get <b>−1 OC</b> — pairs with Infiltrator shocks to steal objectives.</div></div>
+    <div class="row passive"><div class="who">Skitarii infantry</div><div class="what">5++ invulns across the board; Sicarians have Stealth.</div></div>
+    <div class="row passive"><div class="who">Dunerider</div><div class="what">Data-tether: 5+ CP refund when you target it with a strat (max 1 CP/battle round). <span class="verify">VERIFY</span></div></div>
+  </div>
+</section>
+
+<!-- TRACKER -->
+<section id="tracker">
+  <div class="phase-head"><span class="phase-num">☐</span><h2>Once Per Battle</h2><span class="hint">tap to mark used — resets on refresh</span></div>
+  <div class="card tracker">
+    <label class="chk"><input type="checkbox"><div><div class="c-name">Defend the Divine Work</div><div class="c-sub">MANIPULUS #1 · FUSILIERS · 4++ unit</div></div></label>
+    <label class="chk"><input type="checkbox"><div><div class="c-name">Defend the Divine Work</div><div class="c-sub">MANIPULUS #2 · BATTLECLADE · 4++ unit</div></div></label>
+    <label class="chk"><input type="checkbox"><div><div class="c-name">Servo-skull Uplink</div><div class="c-sub">MARSHAL · un-shock Skitarii ≤6"</div></div></label>
+  </div>
+</section>
+
+<!-- FORGETTABLES -->
+<section id="forget">
+  <div class="phase-head"><span class="phase-num noos">!</span><h2>Top Forgettables</h2></div>
+  <div class="forget">
+    <div class="f-item"><div class="f-n">01</div><p><b>Data Screed on ~7 units</b> — roll it every Tech-Priest shooting activation.</p></div>
+    <div class="f-item"><div class="f-n">02</div><p><b>Fallout every Command phase R2+</b>, plus Radial Suffusion's extra 6" band.</p></div>
+    <div class="f-item"><div class="f-n">03</div><p><b>Thulia's free vehicle mortals</b> at the start of every Shooting phase.</p></div>
+    <div class="f-item"><div class="f-n">04</div><p><b>BOTH Ranger units sticky objectives</b> at end of Command phase.</p></div>
+    <div class="f-item"><div class="f-n">05</div><p><b>Boat shoots before passengers</b> — Fire Support wound re-rolls.</p></div>
+    <div class="f-item"><div class="f-n">06</div><p><b>Infiltrators force Battle-shock</b> at the start of every Fight phase.</p></div>
+    <div class="f-item"><div class="f-n">07</div><p><b>Bubble check before Imperative</b> — the +1 AP / −1 to hit only works on or near Battleline.</p></div>
+  </div>
+</section>
+
+<div class="footnote">
+  <b>Unverified:</b> exact 11th Rad-Bombardment wording, Lethal Dosage / Bulwark Imperative texts, whether Thulia's vehicle mortals need a 2+ roll, the Cawl+Thulia dual Supreme Commander interaction, and the 11th stratagem-stacking core rule. Sources: your 1d6chan 11th Ed PDF (6 Jul 2026), Goonhammer 11th Faction Pack review, Warhammer Community Faction Focus, 40k.app. Detachment sections in the PDF were collapsed — expand and re-print to close the gaps.
+</div>
+
+</main>
+</div>
+
+<script>
+// cog teeth
+(function(){
+  const g = document.getElementById('teeth');
+  let d = '';
+  for(let i=0;i<12;i++){
+    const a = i*Math.PI/6;
+    const x1=50+Math.cos(a)*30, y1=50+Math.sin(a)*30;
+    const x2=50+Math.cos(a)*42, y2=50+Math.sin(a)*42;
+    d += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }
+  g.innerHTML = d;
+})();
+
+// active phase highlight
+const links = [...document.querySelectorAll('nav a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const idx = secs.indexOf(e.target);
+      if(idx>-1) links[idx].classList.add('active');
+    }
+  });
+},{rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>{ if(s) io.observe(s); });
+</script>
+</body>
+</html>
